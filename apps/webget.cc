@@ -7,12 +7,34 @@
 #include <string>
 
 using namespace std;
+const int NUM_BUFFERS = 4;
+const int BUFFER_SIZE = 1024;
 
 namespace {
 void get_URL( const string& host, const string& path )
 {
   debug( "Function called: get_URL( \"{}\", \"{}\" )", host, path );
-  debug( "get_URL() function not yet implemented" );
+
+  const Address url_address( host, "http" );
+  debug( "Address created and URL resolved to {}", url_address.to_string() );
+
+  TCPSocket tcp_socket;
+  tcp_socket.connect( url_address );
+  tcp_socket.write( "GET " + path + " HTTP/1.1\r\n" );
+  tcp_socket.write( "Host: " + host + "\r\n" );
+  tcp_socket.write( "Connection: close\r\n" );
+  tcp_socket.write( "\r\n" );
+
+  string buffer( BUFFER_SIZE, '\0' );
+  while ( true ) {
+    tcp_socket.read( buffer );
+    if ( buffer == "\0\0\0\0" ) {
+      break;
+    }
+    cout << buffer;
+  }
+
+  tcp_socket.close();
 }
 } // namespace
 
@@ -25,9 +47,9 @@ int main( int argc, char* argv[] )
 
     auto args = span( argv, argc );
 
-    // The program takes two command-line arguments: the hostname and "path" part of the URL.
-    // Print the usage message unless there are these two arguments (plus the program name
-    // itself, so arg count = 3 in total).
+    // The program takes two command-line arguments: the hostname and "path"
+    // part of the URL. Print the usage message unless there are these two
+    // arguments (plus the program name itself, so arg count = 3 in total).
     if ( argc != 3 ) {
       cerr << "Usage: " << args.front() << " HOST PATH\n";
       cerr << "\tExample: " << args.front() << " stanford.edu /class/cs144\n";
