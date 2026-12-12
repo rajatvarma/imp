@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 class Reader;
 class Writer;
@@ -24,7 +25,16 @@ public:
 protected:
   // Please add any additional state to the ByteStream here, and not to the Writer and Reader interfaces.
   uint64_t capacity_;
+  uint64_t current_size_;
+  uint64_t read_pointer_;
+  uint64_t write_pointer_;
+  uint64_t total_bytes_pushed_;
+  uint64_t total_bytes_popped_;
+  std::string buffer_;
   bool error_ {};
+  bool open_ {};
+
+  bool ensure_consistency_() const;
 };
 
 class Writer : public ByteStream
